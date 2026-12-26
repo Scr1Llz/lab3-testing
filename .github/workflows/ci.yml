@@ -28,13 +28,26 @@ jobs:
           cache-dependency-path: requirements.txt
 
       # Устанавливаем библиотеки из requirements.txt.
-      - name: Установка зависимостей
+      - name: Установка зависимостей Python
         run: python -m pip install -r requirements.txt
 
-      # Запускаем тесты и измеряем покрытие исходного кода.
-      - name: Запуск тестов
+      # Запускаем Python-тесты и измеряем покрытие исходного кода.
+      - name: Запуск тестов Python
         run: python -m coverage run --source=src -m pytest
 
       # Проверяем, что покрытие составляет не менее 80%.
-      - name: Проверка покрытия
+      - name: Проверка покрытия Python
         run: python -m coverage report --fail-under=80
+
+      # Устанавливаем Java 17 и включаем кэширование Maven.
+      - name: Настройка Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: java/pom.xml
+
+      # Собираем Java-проект и запускаем тесты JUnit.
+      - name: Запуск тестов Java
+        run: mvn --batch-mode -f java/pom.xml test
