@@ -2,6 +2,7 @@ class ShoppingCart:
     def __init__(self, products):
         self.products = {product.id: product for product in products}
         self.items = {}
+        self.discount = 0
 
     def add_product(self, product_id, quantity):
         if product_id not in self.products:
@@ -23,6 +24,12 @@ class ShoppingCart:
 
         del self.items[product_id]
 
+    def apply_promo_code(self, promo_code):
+        if promo_code == "PROMO10":
+            self.discount = 10
+        else:
+            raise ValueError("Недействительный промокод")
+
     def calculate_total(self):
         total = 0
 
@@ -30,4 +37,4 @@ class ShoppingCart:
             product = self.products[product_id]
             total += product.price * quantity
 
-        return total
+        return total * (1 - self.discount / 100)

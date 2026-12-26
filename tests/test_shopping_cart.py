@@ -80,3 +80,19 @@ def test_calculate_total_empty_cart():
     cart = create_cart()
 
     assert cart.calculate_total() == 0
+
+def test_apply_promo_code():
+    cart = create_cart()
+
+    cart.add_product("1", 2)
+    cart.add_product("2", 3)
+    cart.apply_promo_code("PROMO10")
+
+    assert cart.calculate_total() == 23400
+
+
+def test_apply_invalid_promo_code():
+    cart = create_cart()
+
+    with pytest.raises(ValueError):
+        cart.apply_promo_code("INVALID")
