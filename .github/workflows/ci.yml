@@ -1,0 +1,40 @@
+name: Проверка проекта
+
+# Запускаем CI при отправке изменений в main и при создании Pull Request в main.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  tests:
+    # Запускаем проверку на виртуальном сервере Ubuntu.
+    runs-on: ubuntu-latest
+
+    steps:
+      # Получаем исходный код репозитория.
+      - name: Получение исходного кода
+        uses: actions/checkout@v7
+
+      # Устанавливаем Python и включаем кэширование зависимостей pip.
+      - name: Настройка Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      # Устанавливаем библиотеки из requirements.txt.
+      - name: Установка зависимостей
+        run: python -m pip install -r requirements.txt
+
+      # Запускаем тесты и измеряем покрытие исходного кода.
+      - name: Запуск тестов
+        run: python -m coverage run --source=src -m pytest
+
+      # Проверяем, что покрытие составляет не менее 80%.
+      - name: Проверка покрытия
+        run: python -m coverage report --fail-under=80
